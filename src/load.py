@@ -105,6 +105,6 @@ def exportar_resultado(df, ruta_salida):
     print("Columnas con datos:")
     for col in COLUMNAS_FUENTE_VERDAD:
         if col in df.columns:
-            print(f"  ✓ {col}")
+            print(f"  [x] {col}")
         else:
-            print(f"  ○ {col} (vacía)")
+            print(f"  [ ] {col} (vacia)")

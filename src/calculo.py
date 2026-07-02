@@ -104,12 +104,10 @@ def calcular_alimentacion_fila(hora_salida, hora_llegada, formato_actividad):
     hora_salida = convertir_hora(hora_salida)
     hora_llegada = convertir_hora(hora_llegada)
 
-    # Paso 1: actividades sin alimentación
     if isinstance(formato_actividad, str):
         if formato_actividad.strip().upper() in ACTIVIDADES_SIN_ALIMENTACION:
             return 0
 
-    # Paso 2: verificar que existan ambas horas
     if hora_salida is None or hora_llegada is None:
         return None
 
@@ -119,17 +117,16 @@ def calcular_alimentacion_fila(hora_salida, hora_llegada, formato_actividad):
     if not isinstance(hora_llegada, datetime.time):
         return None
 
-    # Paso 3: determinar tramo y bloque
     tramo = determinar_tramo_salida(hora_salida)
     bloque = determinar_bloque_llegada(hora_llegada)
 
-    # Paso 4: si no se pudo determinar tramo o bloque, no se puede calcular
     if tramo is None or bloque is None:
         return None
+    
 
-    # Paso 5: buscar el monto en la tabla
     clave = (tramo, bloque)
     monto = MONTOS_ALIMENTACION.get(clave, None)
+
 
     return monto
 
