@@ -1,5 +1,6 @@
 import json
 import os
+import sys
 from datetime import datetime
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, QTableWidget,
@@ -9,10 +10,16 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtCore import QUrl
 
-HISTORIAL_PATH = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "data", "historial.json"
-)
+
+def _get_data_dir():
+    if getattr(sys, 'frozen', False):
+        return os.path.join(os.path.dirname(sys.executable), "data")
+    return os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data"
+    )
+
+
+HISTORIAL_PATH = os.path.join(_get_data_dir(), "historial.json")
 
 
 class PageHistorial(QWidget):

@@ -1,4 +1,5 @@
 import os
+import sys
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, QRadioButton,
     QLineEdit, QPushButton, QHBoxLayout, QFrame,
@@ -76,10 +77,13 @@ class PageConfiguracion(QWidget):
         output_desc.setObjectName("settingsDescription")
         oc_layout.addWidget(output_desc)
 
-        default_output = os.path.join(
-            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-            "data", "processed"
-        )
+        if getattr(sys, 'frozen', False):
+            default_output = os.path.join(os.path.dirname(sys.executable), "data", "processed")
+        else:
+            default_output = os.path.join(
+                os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                "data", "processed"
+            )
 
         path_row = QHBoxLayout()
         self._output_path = QLineEdit()

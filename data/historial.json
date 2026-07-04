@@ -1,51 +1,9 @@
 [
   {
-    "timestamp": "2026-07-02 09:41",
-    "input_file": "datos_nuevos.csv",
-    "output_file": "",
-    "row_count": 0,
-    "status": "Error: 'charmap' codec can't encode character '\\u2713' in position 2: character maps to <undefined>"
-  },
-  {
-    "timestamp": "2026-07-02 09:48",
-    "input_file": "datos_nuevos.csv",
-    "output_file": "",
-    "row_count": 0,
-    "status": "Error: 'charmap' codec can't encode character '\\u2713' in position 2: character maps to <undefined>"
-  },
-  {
-    "timestamp": "2026-07-02 09:48",
-    "input_file": "datos_nuevos.csv",
-    "output_file": "",
-    "row_count": 0,
-    "status": "Error: 'charmap' codec can't encode character '\\u2713' in position 2: character maps to <undefined>"
-  },
-  {
-    "timestamp": "2026-07-02 09:50",
+    "timestamp": "2026-07-03 21:08",
     "input_file": "datos_nuevos.csv",
     "output_file": "C:\\Users\\casti\\OneDrive\\Desktop\\pagos_automaticos\\data\\processed\\datos_nuevos_procesado.xlsx",
     "row_count": 21,
     "status": "OK"
-  },
-  {
-    "timestamp": "2026-07-02 09:51",
-    "input_file": "datos_nuevos.csv",
-    "output_file": "C:\\Users\\casti\\OneDrive\\Desktop\\pagos_automaticos\\data\\processed\\datos_nuevos_procesado.xlsx",
-    "row_count": 21,
-    "status": "OK"
-  },
-  {
-    "timestamp": "2026-07-02 09:59",
-    "input_file": "datos_nuevos.csv",
-    "output_file": "",
-    "row_count": 0,
-    "status": "Error: [Errno 13] Permission denied: 'C:\\\\Users\\\\casti\\\\OneDrive\\\\Desktop\\\\pagos_automaticos\\\\data\\\\processed\\\\datos_nuevos_procesado.xlsx'"
-  },
-  {
-    "timestamp": "2026-07-02 10:00",
-    "input_file": "datos_nuevos.csv",
-    "output_file": "",
-    "row_count": 0,
-    "status": "Error: [Errno 13] Permission denied: 'C:\\\\Users\\\\casti\\\\OneDrive\\\\Desktop\\\\pagos_automaticos\\\\data\\\\processed\\\\datos_nuevos_procesado.xlsx'"
   }
 ]

@@ -1,10 +1,25 @@
 import sys
 import os
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+def get_base_path():
+    if getattr(sys, 'frozen', False):
+        return sys._MEIPASS
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+BASE_PATH = get_base_path()
+sys.path.insert(0, BASE_PATH)
 
 import io
+from datetime import datetime
 import pandas as pd
+
+MESES = {
+    1: "enero", 2: "febrero", 3: "marzo", 4: "abril",
+    5: "mayo", 6: "junio", 7: "julio", 8: "agosto",
+    9: "septiembre", 10: "octubre", 11: "noviembre", 12: "diciembre",
+}
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout,
     QVBoxLayout, QFrame, QPushButton, QLabel, QStackedWidget
@@ -137,8 +152,19 @@ class MainWindow(QMainWindow):
         output_dir = self._page_config.get_output_dir()
         os.makedirs(output_dir, exist_ok=True)
 
-        base_name = os.path.splitext(os.path.basename(input_path))[0]
-        output_path = os.path.join(output_dir, f"{base_name}_procesado.xlsx")
+        now = datetime.now()
+        mes = MESES[now.month]
+        base_name = f"procesado_{now.day:02d}_{mes}_{now.strftime('%y')}"
+        output_path = os.path.join(output_dir, f"{base_name}.xlsx")
+
+        counter = 1
+        while os.path.exists(output_path):
+            try:
+                with open(output_path, "a"):
+                    break
+            except PermissionError:
+                output_path = os.path.join(output_dir, f"{base_name}({counter}).xlsx")
+                counter += 1
 
         self._worker = ProcessWorker(input_path, output_path)
         self._worker.finished.connect(self._on_finished)
