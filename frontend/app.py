@@ -31,8 +31,9 @@ from frontend.themes import LIGHT_QSS, DARK_QSS
 from frontend.page_procesamiento import PageProcesamiento
 from frontend.page_historial import PageHistorial
 from frontend.page_configuracion import PageConfiguracion
-from src.calculo import aplicar_calculo_alimentacion
+from src.calculo import aplicar_calculo_horas, aplicar_calculo_alimentacion
 from src.load import exportar_resultado
+from esquemas.columnas_fuente_verdad import RENOMBRAR_COLUMNAS
 
 
 class ProcessWorker(QThread):
@@ -55,6 +56,11 @@ class ProcessWorker(QThread):
             else:
                 df = pd.read_excel(self.input_path)
 
+            df = df.rename(columns=RENOMBRAR_COLUMNAS)
+            if 'Monitor a cargo' in df.columns:
+                df = df.drop(columns=['Monitor a cargo'])
+
+            df = aplicar_calculo_horas(df, "Hora Salida", "Hora llegada")
             df = aplicar_calculo_alimentacion(
                 df, "Hora Salida", "Hora llegada", "Formato Actividad"
             )

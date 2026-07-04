@@ -5,5 +5,19 @@
     "output_file": "C:\\Users\\casti\\OneDrive\\Desktop\\pagos_automaticos\\data\\processed\\datos_nuevos_procesado.xlsx",
     "row_count": 21,
     "status": "OK"
+  },
+  {
+    "timestamp": "2026-07-04 10:42",
+    "input_file": "Registro Actividades UM (prueba).xlsx",
+    "output_file": "C:\\Users\\casti\\OneDrive\\Desktop\\pagos_automaticos\\data\\processed\\procesado_04_julio_26.xlsx",
+    "row_count": 15,
+    "status": "OK"
+  },
+  {
+    "timestamp": "2026-07-04 10:53",
+    "input_file": "Registro Actividades UM (prueba).xlsx",
+    "output_file": "C:\\Users\\casti\\OneDrive\\Desktop\\pagos_automaticos\\data\\processed\\procesado_04_julio_26(1).xlsx",
+    "row_count": 15,
+    "status": "OK"
   }
 ]

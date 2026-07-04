@@ -1,5 +1,4 @@
-# Funciones para el cálculo de bono de alimentación
-# Lógica: se cruza el tramo de hora de salida con el bloque de hora de llegada
+# Cálculo de bono de alimentación, horas trabajadas y monto liquido a pagar
 
 import datetime
 import pandas as pd
@@ -21,17 +20,10 @@ from esquemas.reglas_alimentacion import (
 def determinar_tramo_salida(hora_salida):
     """
     Determina el tramo de salida correspondiente a una hora dada.
-    El límite superior de cada tramo es exclusivo (opción 3):
-    si la hora coincide exactamente con el límite superior,
+    Si la hora coincide exactamente con el límite superior,
     se asigna al tramo actual, no al siguiente.
-
-    Parámetros:
-        hora_salida (datetime.time): hora de salida de la actividad
-
-    Retorna:
-        str: nombre del tramo ('T1', 'T2', 'T3', 'T4')
-        None: si la hora no cae en ningún tramo definido
     """
+
     if hora_salida is None or not isinstance(hora_salida, datetime.time):
         return None
 
@@ -45,16 +37,8 @@ def determinar_tramo_salida(hora_salida):
 def determinar_bloque_llegada(hora_llegada):
     """
     Determina el bloque de llegada correspondiente a una hora dada.
-    El límite superior de cada bloque es exclusivo (opción 3):
-    si la hora coincide exactamente con el límite superior,
+    Si la hora coincide exactamente con el límite superior,
     se asigna al bloque actual, no al siguiente.
-
-    Parámetros:
-        hora_llegada (datetime.time): hora de llegada de la actividad
-
-    Retorna:
-        str: nombre del bloque ('A', 'B', 'C', 'D', 'E')
-        None: si la hora no cae en ningún bloque definido
     """
     if hora_llegada is None or not isinstance(hora_llegada, datetime.time):
         return None
@@ -129,6 +113,27 @@ def calcular_alimentacion_fila(hora_salida, hora_llegada, formato_actividad):
 
 
     return monto
+
+
+def calcular_horas_fila(hora_salida, hora_llegada):
+    hora_salida = convertir_hora(hora_salida)
+    hora_llegada = convertir_hora(hora_llegada)
+    if hora_salida is None or hora_llegada is None:
+        return None
+    salida_dt = datetime.datetime.combine(datetime.date.today(), hora_salida)
+    llegada_dt = datetime.datetime.combine(datetime.date.today(), hora_llegada)
+    delta = llegada_dt - salida_dt
+    return round(delta.total_seconds() / 3600, 2)
+
+
+def aplicar_calculo_horas(df, col_hora_salida, col_hora_llegada):
+    df['total horas Actividad'] = df.apply(
+        lambda fila: calcular_horas_fila(fila[col_hora_salida], fila[col_hora_llegada]),
+        axis=1
+    )
+    df['Horas Orden Material'] = 1
+    df['Total Horas a Pagar'] = df['total horas Actividad'] + df['Horas Orden Material']
+    return df
 
 
 def aplicar_calculo_alimentacion(df, col_hora_salida, col_hora_llegada, col_formato_actividad):

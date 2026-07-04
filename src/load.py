@@ -1,7 +1,7 @@
 # src/load.py
 import pandas as pd
 import openpyxl
-from openpyxl.styles import Border, Side, Font, PatternFill, Alignment
+from openpyxl.styles import Border, Side, Font, PatternFill, Alignment, numbers
 import sys
 import os
 
@@ -62,7 +62,30 @@ def ajustar_ancho_columnas(ws):
             if celda.value:
                 largo_maximo = max(largo_maximo, len(str(celda.value)))
 
-        ws.column_dimensions[letra_columna].width = largo_maximo + 4
+        ws.column_dimensions[letra_columna].width = int(largo_maximo * 0.75)
+
+
+COLUMNAS_HORAS = ['total horas Actividad', 'Horas Orden Material', 'Total Horas a Pagar']
+
+
+def aplicar_formatos_celdas(ws):
+    encabezados = {ws.cell(1, c).value: c for c in range(1, ws.max_column + 1)}
+
+    col_fecha = encabezados.get('Fecha Salida')
+    if col_fecha:
+        for fila in range(2, ws.max_row + 1):
+            celda = ws.cell(fila, col_fecha)
+            celda.number_format = 'DD/MM/YYYY'
+
+    for nombre_col in COLUMNAS_HORAS:
+        col_idx = encabezados.get(nombre_col)
+        if not col_idx:
+            continue
+        for fila in range(2, ws.max_row + 1):
+            celda = ws.cell(fila, col_idx)
+            if celda.value is not None:
+                celda.value = celda.value / 24
+                celda.number_format = '[h]:mm'
 
 
 def exportar_resultado(df, ruta_salida):
@@ -94,6 +117,7 @@ def exportar_resultado(df, ruta_salida):
 
     # Aplicar formato
     aplicar_encabezados(ws)
+    aplicar_formatos_celdas(ws)
     aplicar_bordes(ws)
     ajustar_ancho_columnas(ws)
 
