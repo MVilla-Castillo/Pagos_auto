@@ -16,6 +16,7 @@ COLUMNAS_XLSX_ENTRADA = [
 RENOMBRAR_COLUMNAS = {
     'Hora Salida desde UM': 'Hora Salida',
     'Hora Retorno a UM': 'Hora llegada',
+    'Monitor a cargo': 'MONITOR LIDER 20%',
 }
 
 # Columnas calculadas por el script
@@ -23,16 +24,9 @@ COLUMNAS_CALCULADAS = [
     'total horas Actividad',
     'Horas Orden Material',
     'Total Horas a Pagar',
-    'Monto Alimentación',
-]
-
-COLUMNAS_MANUALES = [
-    'MONITOR LIDER 20%',
     'MONTO LIQUIDO ACTIVIDAD',
     'Monto Liquido transporte traslado',
-]
-
-COLUMNAS_DERIVADAS = [
+    'Monto Alimentación',
     'Monto LIQUIDO Total',
     'Retención',
     'Monto Bruto Total',

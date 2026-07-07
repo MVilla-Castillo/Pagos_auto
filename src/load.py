@@ -62,10 +62,20 @@ def ajustar_ancho_columnas(ws):
             if celda.value:
                 largo_maximo = max(largo_maximo, len(str(celda.value)))
 
-        ws.column_dimensions[letra_columna].width = int(largo_maximo * 0.75)
+        ancho = max(int(largo_maximo * 0.75), 10)
+        ws.column_dimensions[letra_columna].width = ancho
 
 
 COLUMNAS_HORAS = ['total horas Actividad', 'Horas Orden Material', 'Total Horas a Pagar']
+
+COLUMNAS_MONTOS = [
+    'MONTO LIQUIDO ACTIVIDAD',
+    'Monto Liquido transporte traslado',
+    'Monto Alimentación',
+    'Monto LIQUIDO Total',
+    'Retención',
+    'Monto Bruto Total',
+]
 
 
 def aplicar_formatos_celdas(ws):
@@ -86,6 +96,13 @@ def aplicar_formatos_celdas(ws):
             if celda.value is not None:
                 celda.value = celda.value / 24
                 celda.number_format = '[h]:mm'
+
+    for nombre_col in COLUMNAS_MONTOS:
+        col_idx = encabezados.get(nombre_col)
+        if not col_idx:
+            continue
+        for fila in range(2, ws.max_row + 1):
+            ws.cell(fila, col_idx).number_format = '_($* #,##0_)'
 
 
 def exportar_resultado(df, ruta_salida):

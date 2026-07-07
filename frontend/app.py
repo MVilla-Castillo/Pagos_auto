@@ -22,7 +22,7 @@ MESES = {
 }
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout,
-    QVBoxLayout, QFrame, QPushButton, QLabel, QStackedWidget
+    QVBoxLayout, QFrame, QPushButton, QLabel, QStackedWidget, QDialog
 )
 from PySide6.QtCore import Qt, QThread, Signal, QSettings
 from PySide6.QtGui import QFont
@@ -31,19 +31,21 @@ from frontend.themes import LIGHT_QSS, DARK_QSS
 from frontend.page_procesamiento import PageProcesamiento
 from frontend.page_historial import PageHistorial
 from frontend.page_configuracion import PageConfiguracion
-from src.calculo import aplicar_calculo_horas, aplicar_calculo_alimentacion
+from src.calculo import aplicar_calculo_horas, aplicar_calculo_alimentacion, aplicar_calculo_pagos
 from src.load import exportar_resultado
 from esquemas.columnas_fuente_verdad import RENOMBRAR_COLUMNAS
+from frontend.dialogo_efectividad import DialogoEfectividad
 
 
 class ProcessWorker(QThread):
     finished = Signal(str, int)
     error = Signal(str)
 
-    def __init__(self, input_path, output_path):
+    def __init__(self, input_path, output_path, efectividad_por_monitor):
         super().__init__()
         self.input_path = input_path
         self.output_path = output_path
+        self.efectividad_por_monitor = efectividad_por_monitor
 
     def run(self):
         try:
@@ -57,13 +59,12 @@ class ProcessWorker(QThread):
                 df = pd.read_excel(self.input_path)
 
             df = df.rename(columns=RENOMBRAR_COLUMNAS)
-            if 'Monitor a cargo' in df.columns:
-                df = df.drop(columns=['Monitor a cargo'])
 
             df = aplicar_calculo_horas(df, "Hora Salida", "Hora llegada")
             df = aplicar_calculo_alimentacion(
                 df, "Hora Salida", "Hora llegada", "Formato Actividad"
             )
+            df = aplicar_calculo_pagos(df, self.efectividad_por_monitor)
             exportar_resultado(df, self.output_path)
 
             sys.stdout = old_stdout
@@ -155,6 +156,26 @@ class MainWindow(QMainWindow):
         QApplication.instance().setStyleSheet(qss)
 
     def _start_processing(self, input_path):
+        try:
+            ext = os.path.splitext(input_path)[1].lower()
+            if ext == ".csv":
+                df_preview = pd.read_csv(input_path, usecols=['Monitor'])
+            else:
+                df_preview = pd.read_excel(input_path, usecols=['Monitor'])
+            monitores = df_preview['Monitor'].dropna().unique().tolist()
+        except Exception:
+            monitores = []
+
+        if monitores:
+            dialogo = DialogoEfectividad(monitores, parent=self)
+            if dialogo.exec() != QDialog.Accepted:
+                self._page_process._btn_process.setEnabled(True)
+                self._page_process._progress.setVisible(False)
+                return
+            efectividad = dialogo.get_efectividad()
+        else:
+            efectividad = {}
+
         output_dir = self._page_config.get_output_dir()
         os.makedirs(output_dir, exist_ok=True)
 
@@ -172,7 +193,7 @@ class MainWindow(QMainWindow):
                 output_path = os.path.join(output_dir, f"{base_name}({counter}).xlsx")
                 counter += 1
 
-        self._worker = ProcessWorker(input_path, output_path)
+        self._worker = ProcessWorker(input_path, output_path, efectividad)
         self._worker.finished.connect(self._on_finished)
         self._worker.error.connect(self._on_error)
         self._worker.start()

@@ -15,6 +15,7 @@ from esquemas.reglas_alimentacion import (
     BLOQUES_LLEGADA,
     MONTOS_ALIMENTACION
 )
+from esquemas.reglas_pago_actividad import RANGOS_DURACION, MONTOS_ACTIVIDAD
 
 
 def determinar_tramo_salida(hora_salida):
@@ -169,8 +170,67 @@ def aplicar_calculo_alimentacion(df, col_hora_salida, col_hora_llegada, col_form
     sin_alimentacion = (df['Monto Alimentación'] == 0).sum()
 
     print(f"Total filas procesadas: {total_filas}")
-    print(f"Con alimentación calculada: {calculadas - sin_alimentacion}")
-    print(f"Sin alimentación (FICHAS/TLMK): {sin_alimentacion}")
-    print(f"Sin cálculo posible (datos faltantes): {sin_calculo}")
+    print(f"Con alimentacion calculada: {calculadas - sin_alimentacion}")
+    print(f"Sin alimentacion (FICHAS/TLMK): {sin_alimentacion}")
+    print(f"Sin calculo posible (datos faltantes): {sin_calculo}")
+
+    return df
+
+
+def determinar_rango_duracion(total_horas):
+    if total_horas is None:
+        return None
+    for rango in RANGOS_DURACION:
+        if rango['min'] < total_horas <= rango['max']:
+            return rango['rango']
+    if total_horas > RANGOS_DURACION[-1]['max']:
+        return RANGOS_DURACION[-1]['rango']
+    return None
+
+
+def calcular_pago_actividad_fila(total_horas, tipo_monitor, tiene_efectividad):
+    rango = determinar_rango_duracion(total_horas)
+    if rango is None:
+        return None
+    tipo = 'asistente'
+    if isinstance(tipo_monitor, str) and tipo_monitor.strip().upper() == 'LIDER':
+        tipo = 'lider'
+    entry = MONTOS_ACTIVIDAD.get((rango, tipo))
+    if entry is None:
+        return None
+    if tiene_efectividad:
+        return entry['liquido'] + entry['efectividad_70']
+    return entry['liquido']
+
+
+def calcular_transporte_fila(hora_salida):
+    hora = convertir_hora(hora_salida)
+    if hora is None:
+        return 0
+    if hora < datetime.time(7, 0):
+        return 1500
+    return 0
+
+
+def aplicar_calculo_pagos(df, efectividad_por_monitor):
+    df['MONTO LIQUIDO ACTIVIDAD'] = df.apply(
+        lambda fila: calcular_pago_actividad_fila(
+            fila['Total Horas a Pagar'],
+            fila.get('MONITOR LIDER 20%', ''),
+            efectividad_por_monitor.get(fila['Monitor'], False)
+        ),
+        axis=1
+    )
+
+    df['Monto Liquido transporte traslado'] = df['Hora Salida'].apply(calcular_transporte_fila)
+
+    df['Monto LIQUIDO Total'] = (
+        df['MONTO LIQUIDO ACTIVIDAD'].fillna(0) +
+        df['Monto Liquido transporte traslado'].fillna(0) +
+        df['Monto Alimentación'].fillna(0)
+    )
+
+    df['Monto Bruto Total'] = (df['Monto LIQUIDO Total'] / 0.8475).round(0)
+    df['Retención'] = df['Monto Bruto Total'] - df['Monto LIQUIDO Total']
 
     return df

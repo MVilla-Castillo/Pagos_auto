@@ -4,30 +4,34 @@ import os
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from src.calculo import aplicar_calculo_horas, aplicar_calculo_alimentacion
+from src.calculo import aplicar_calculo_horas, aplicar_calculo_alimentacion, aplicar_calculo_pagos
 from src.load import exportar_resultado
 from esquemas.columnas_fuente_verdad import RENOMBRAR_COLUMNAS
 
 
-def main(ruta_entrada, ruta_excel_salida):
+def main(ruta_entrada, ruta_excel_salida, efectividad_por_monitor=None):
+
+    if efectividad_por_monitor is None:
+        efectividad_por_monitor = {}
 
     print("Cargando datos...")
     df = pd.read_excel(ruta_entrada)
 
     df = df.rename(columns=RENOMBRAR_COLUMNAS)
-    if 'Monitor a cargo' in df.columns:
-        df = df.drop(columns=['Monitor a cargo'])
 
     print("Calculando horas...")
     df = aplicar_calculo_horas(df, 'Hora Salida', 'Hora llegada')
 
-    print("Calculando alimentación...")
+    print("Calculando alimentacion...")
     df = aplicar_calculo_alimentacion(
         df=df,
         col_hora_salida='Hora Salida',
         col_hora_llegada='Hora llegada',
         col_formato_actividad='Formato Actividad'
     )
+
+    print("Calculando pagos...")
+    df = aplicar_calculo_pagos(df, efectividad_por_monitor)
 
     print("Exportando resultado...")
     exportar_resultado(df, ruta_excel_salida)

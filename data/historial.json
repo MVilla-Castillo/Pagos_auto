@@ -19,5 +19,54 @@
     "output_file": "C:\\Users\\casti\\OneDrive\\Desktop\\pagos_automaticos\\data\\processed\\procesado_04_julio_26(1).xlsx",
     "row_count": 15,
     "status": "OK"
+  },
+  {
+    "timestamp": "2026-07-04 12:47",
+    "input_file": "Registro Actividades UM (prueba).xlsx",
+    "output_file": "C:\\Users\\casti\\OneDrive\\Desktop\\pagos_automaticos\\data\\processed\\procesado_04_julio_26.xlsx",
+    "row_count": 15,
+    "status": "OK"
+  },
+  {
+    "timestamp": "2026-07-04 12:53",
+    "input_file": "Registro Actividades UM (prueba).xlsx",
+    "output_file": "C:\\Users\\casti\\OneDrive\\Desktop\\pagos_automaticos\\data\\processed\\procesado_04_julio_26(1).xlsx",
+    "row_count": 15,
+    "status": "OK"
+  },
+  {
+    "timestamp": "2026-07-04 12:54",
+    "input_file": "Registro Actividades UM (prueba).xlsx",
+    "output_file": "C:\\Users\\casti\\OneDrive\\Desktop\\pagos_automaticos\\data\\processed\\procesado_04_julio_26(1).xlsx",
+    "row_count": 15,
+    "status": "OK"
+  },
+  {
+    "timestamp": "2026-07-04 13:00",
+    "input_file": "Registro Actividades UM (prueba).xlsx",
+    "output_file": "C:\\Users\\casti\\OneDrive\\Desktop\\pagos_automaticos\\data\\processed\\procesado_04_julio_26.xlsx",
+    "row_count": 15,
+    "status": "OK"
+  },
+  {
+    "timestamp": "2026-07-04 19:49",
+    "input_file": "Registro Actividades UM (prueba).xlsx",
+    "output_file": "C:\\Users\\casti\\OneDrive\\Desktop\\pagos_automaticos\\data\\processed\\procesado_04_julio_26(2).xlsx",
+    "row_count": 15,
+    "status": "OK"
+  },
+  {
+    "timestamp": "2026-07-04 19:52",
+    "input_file": "Registro Actividades UM (prueba).xlsx",
+    "output_file": "C:\\Users\\casti\\OneDrive\\Desktop\\pagos_automaticos\\data\\processed\\procesado_04_julio_26(3).xlsx",
+    "row_count": 15,
+    "status": "OK"
+  },
+  {
+    "timestamp": "2026-07-07 17:38",
+    "input_file": "datos_nuevos.csv",
+    "output_file": "C:\\Users\\casti\\OneDrive\\Desktop\\pagos_automaticos\\data\\processed\\procesado_07_julio_26.xlsx",
+    "row_count": 21,
+    "status": "OK"
   }
 ]
