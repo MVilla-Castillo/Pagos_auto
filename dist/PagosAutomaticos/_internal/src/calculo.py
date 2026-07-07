@@ -1,5 +1,4 @@
-# Funciones para el cálculo de bono de alimentación
-# Lógica: se cruza el tramo de hora de salida con el bloque de hora de llegada
+# Cálculo de bono de alimentación, horas trabajadas y monto liquido a pagar
 
 import datetime
 import pandas as pd
@@ -16,22 +15,16 @@ from esquemas.reglas_alimentacion import (
     BLOQUES_LLEGADA,
     MONTOS_ALIMENTACION
 )
+from esquemas.reglas_pago_actividad import RANGOS_DURACION, MONTOS_ACTIVIDAD
 
 
 def determinar_tramo_salida(hora_salida):
     """
     Determina el tramo de salida correspondiente a una hora dada.
-    El límite superior de cada tramo es exclusivo (opción 3):
-    si la hora coincide exactamente con el límite superior,
+    Si la hora coincide exactamente con el límite superior,
     se asigna al tramo actual, no al siguiente.
-
-    Parámetros:
-        hora_salida (datetime.time): hora de salida de la actividad
-
-    Retorna:
-        str: nombre del tramo ('T1', 'T2', 'T3', 'T4')
-        None: si la hora no cae en ningún tramo definido
     """
+
     if hora_salida is None or not isinstance(hora_salida, datetime.time):
         return None
 
@@ -45,16 +38,8 @@ def determinar_tramo_salida(hora_salida):
 def determinar_bloque_llegada(hora_llegada):
     """
     Determina el bloque de llegada correspondiente a una hora dada.
-    El límite superior de cada bloque es exclusivo (opción 3):
-    si la hora coincide exactamente con el límite superior,
+    Si la hora coincide exactamente con el límite superior,
     se asigna al bloque actual, no al siguiente.
-
-    Parámetros:
-        hora_llegada (datetime.time): hora de llegada de la actividad
-
-    Retorna:
-        str: nombre del bloque ('A', 'B', 'C', 'D', 'E')
-        None: si la hora no cae en ningún bloque definido
     """
     if hora_llegada is None or not isinstance(hora_llegada, datetime.time):
         return None
@@ -131,6 +116,27 @@ def calcular_alimentacion_fila(hora_salida, hora_llegada, formato_actividad):
     return monto
 
 
+def calcular_horas_fila(hora_salida, hora_llegada):
+    hora_salida = convertir_hora(hora_salida)
+    hora_llegada = convertir_hora(hora_llegada)
+    if hora_salida is None or hora_llegada is None:
+        return None
+    salida_dt = datetime.datetime.combine(datetime.date.today(), hora_salida)
+    llegada_dt = datetime.datetime.combine(datetime.date.today(), hora_llegada)
+    delta = llegada_dt - salida_dt
+    return round(delta.total_seconds() / 3600, 2)
+
+
+def aplicar_calculo_horas(df, col_hora_salida, col_hora_llegada):
+    df['total horas Actividad'] = df.apply(
+        lambda fila: calcular_horas_fila(fila[col_hora_salida], fila[col_hora_llegada]),
+        axis=1
+    )
+    df['Horas Orden Material'] = 1
+    df['Total Horas a Pagar'] = df['total horas Actividad'] + df['Horas Orden Material']
+    return df
+
+
 def aplicar_calculo_alimentacion(df, col_hora_salida, col_hora_llegada, col_formato_actividad):
     """
     Aplica el cálculo de alimentación a todo el DataFrame.
@@ -164,8 +170,67 @@ def aplicar_calculo_alimentacion(df, col_hora_salida, col_hora_llegada, col_form
     sin_alimentacion = (df['Monto Alimentación'] == 0).sum()
 
     print(f"Total filas procesadas: {total_filas}")
-    print(f"Con alimentación calculada: {calculadas - sin_alimentacion}")
-    print(f"Sin alimentación (FICHAS/TLMK): {sin_alimentacion}")
-    print(f"Sin cálculo posible (datos faltantes): {sin_calculo}")
+    print(f"Con alimentacion calculada: {calculadas - sin_alimentacion}")
+    print(f"Sin alimentacion (FICHAS/TLMK): {sin_alimentacion}")
+    print(f"Sin calculo posible (datos faltantes): {sin_calculo}")
+
+    return df
+
+
+def determinar_rango_duracion(total_horas):
+    if total_horas is None:
+        return None
+    for rango in RANGOS_DURACION:
+        if rango['min'] < total_horas <= rango['max']:
+            return rango['rango']
+    if total_horas > RANGOS_DURACION[-1]['max']:
+        return RANGOS_DURACION[-1]['rango']
+    return None
+
+
+def calcular_pago_actividad_fila(total_horas, tipo_monitor, tiene_efectividad):
+    rango = determinar_rango_duracion(total_horas)
+    if rango is None:
+        return None
+    tipo = 'asistente'
+    if isinstance(tipo_monitor, str) and tipo_monitor.strip().upper() == 'LIDER':
+        tipo = 'lider'
+    entry = MONTOS_ACTIVIDAD.get((rango, tipo))
+    if entry is None:
+        return None
+    if tiene_efectividad:
+        return entry['liquido'] + entry['efectividad_70']
+    return entry['liquido']
+
+
+def calcular_transporte_fila(hora_salida):
+    hora = convertir_hora(hora_salida)
+    if hora is None:
+        return 0
+    if hora < datetime.time(7, 0):
+        return 1500
+    return 0
+
+
+def aplicar_calculo_pagos(df, efectividad_por_monitor):
+    df['MONTO LIQUIDO ACTIVIDAD'] = df.apply(
+        lambda fila: calcular_pago_actividad_fila(
+            fila['Total Horas a Pagar'],
+            fila.get('MONITOR LIDER 20%', ''),
+            efectividad_por_monitor.get(fila['Monitor'], False)
+        ),
+        axis=1
+    )
+
+    df['Monto Liquido transporte traslado'] = df['Hora Salida'].apply(calcular_transporte_fila)
+
+    df['Monto LIQUIDO Total'] = (
+        df['MONTO LIQUIDO ACTIVIDAD'].fillna(0) +
+        df['Monto Liquido transporte traslado'].fillna(0) +
+        df['Monto Alimentación'].fillna(0)
+    )
+
+    df['Monto Bruto Total'] = (df['Monto LIQUIDO Total'] / 0.8475).round(0)
+    df['Retención'] = df['Monto Bruto Total'] - df['Monto LIQUIDO Total']
 
     return df
